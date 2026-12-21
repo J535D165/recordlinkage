@@ -131,7 +131,8 @@ class BaseIndex:
         # store the number of pairs
         n = pairs.shape[0]
         eta = time.time() - start_time
-        rr = 1 - n / n_max
+        # Reduction is undefined when there are no possible pairs.
+        rr = 1 - n / n_max if n_max else np.nan
         i_max = "?" if self._i_max is None else self._i_max
 
         self._eta.append(eta)
@@ -148,7 +149,7 @@ class BaseIndex:
         if self._output_log_total:
             n_total = np.sum(self._n)
             n_max_total = np.sum(self._n_max)
-            rr_avg = 1 - n_total / n_max_total
+            rr_avg = 1 - n_total / n_max_total if n_max_total else np.nan
             eta_total = np.sum(self._eta)
 
             logging.info(
