@@ -83,6 +83,24 @@ class TestIndexApi(TestData):
 
         pdt.assert_index_equal(result, expected)
 
+    @pytest.mark.parametrize("n_left, n_right", [(0, None), (1, None), (0, 2), (2, 0)])
+    def test_no_possible_pairs(self, n_left, n_right):
+        left = self.a.iloc[:n_left]
+        right = None if n_right is None else self.b.iloc[:n_right]
+        indexer = recordlinkage.Index(Full())
+
+        with np.errstate(divide="raise", invalid="raise"):
+            result = indexer.index(left, right)
+
+        assert result.empty
+        pdt.assert_index_equal(result, Full().index(left, right))
+
+        # An empty batch must not interfere with the next indexing call.
+        result = indexer.index(self.a.iloc[:2])
+        pdt.assert_index_equal(result, Full().index(self.a.iloc[:2]))
+        assert indexer._n == [0, 1]
+        assert indexer._n_max == [0, 1]
+
     def test_add_linking(self):
         indexer1 = Full()
         indexer2 = Block(left_on="var_arange", right_on="var_arange")
